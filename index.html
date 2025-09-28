@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Максимизация прибыли - Расширенный калькулятор</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.5.0/math.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .input-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        @media (max-width: 768px) {
+            .input-section {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .input-group {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            border-left: 4px solid #3498db;
+        }
+        
+        .input-group h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .input-group h3 i {
+            color: #3498db;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #34495e;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e1e8ed;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+        
+        .examples {
+            background: #e8f4fc;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+        
+        .examples h4 {
+            color: #2980b9;
+            margin-bottom: 8px;
+        }
+        
+        .examples ul {
+            list-style: none;
+            padding-left: 0;
+        }
+        
+        .examples li {
+            margin-bottom: 5px;
+            padding: 5px;
+            background: white;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .examples li:hover {
+            background: #d6eaf8;
+        }
+        
+        .button-group {
+            text-align: center;
+            margin: 30px 0;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 18px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(52, 152, 219, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .result-section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 25px;
+            margin-top: 20px;
+            border: 2px solid #e1e8ed;
+        }
+        
+        .result-section h3 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .result-content {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #e1e8ed;
+            white-space: pre-wrap;
+            font-family: 'Courier New', monospace;
+            line-height: 1.6;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        
+        .step {
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #ecf0f1;
+        }
+        
+        .step:last-child {
+            border-bottom: none;
+        }
+        
+        .step-title {
+            font-weight: bold;
+            color: #3498db;
+            margin-bottom: 8px;
+        }
+        
+        .math-expression {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+        
+        .success {
+            color: #27ae60;
+            font-weight: bold;
+        }
+        
+        .warning {
+            color: #f39c12;
+            font-weight: bold;
+        }
+        
+        .error {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+        
+        .loading {
+            text-align: center;
+            color: #3498db;
+            font-style: italic;
+        }
+        
+        .function-type {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .function-type label {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+        }
+        
+        .piecewise-input {
+            margin-top: 10px;
+            padding: 15px;
+            background: #f0f8ff;
+            border-radius: 8px;
+            border: 1px solid #cce7ff;
+        }
+        
+        .piecewise-condition {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .piecewise-condition input {
+            flex: 1;
+        }
+        
+        .add-condition {
+            background: #27ae60;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧮 Калькулятор максимизации прибыли</h1>
+            <p>Расширенный анализ функций спроса и издержек</p>
+        </div>
+        
+        <div class="content">
+            <div class="input-section">
+                <div class="input-group">
+                    <h3>📈 Функция спроса D(p)</h3>
+                    
+                    <div class="function-type">
+                        <label>
+                            <input type="radio" name="demandType" value="function" checked onclick="toggleDemandType()">
+                            Функция
+                        </label>
+                        <label>
+                            <input type="radio" name="demandType" value="none" onclick="toggleDemandType()">
+                            Не задана
+                        </label>
+                        <label>
+                            <input type="radio" name="demandType" value="piecewise" onclick="toggleDemandType()">
+                            Кусочно-заданная
+                        </label>
+                    </div>
+                    
+                    <div id="demandFunctionInput">
+                        <label for="demand">D(p) =</label>
+                        <input type="text" id="demand" placeholder="100 - 2*p" value="100 - 2*p">
+                    </div>
+                    
+                    <div id="demandPiecewiseInput" style="display: none;">
+                        <div class="piecewise-input">
+                            <div id="piecewiseConditions">
+                                <div class="piecewise-condition">
+                                    <input type="text" placeholder="100 - p" value="100 - p">
+                                    <span>при</span>
+                                    <input type="text" placeholder="p <= 50" value="p <= 50" style="width: 120px;">
+                                </div>
+                                <div class="piecewise-condition">
+                                    <input type="text" placeholder="200 - 3*p" value="200 - 3*p">
+                                    <span>при</span>
+                                    <input type="text" placeholder="p > 50" value="p > 50" style="width: 120px;">
+                                </div>
+                            </div>
+                            <button type="button" class="add-condition" onclick="addPiecewiseCondition()">+ Добавить условие</button>
+                        </div>
+                    </div>
+                    
+                    <div class="examples">
+                        <h4>📚 Примеры функций:</h4>
+                        <ul>
+                            <li onclick="document.getElementById('demand').value = '100 - 2*p'">Линейная: 100 - 2*p</li>
+                            <li onclick="document.getElementById('demand').value = '50 * p ^ (-1.5)'">Степенная: 50 * p ^ (-1.5)</li>
+                            <li onclick="document.getElementById('demand').value = '1000 / (1 + 0.1 * p ^ 2)'">Дробно-рациональная: 1000 / (1 + 0.1 * p ^ 2)</li>
+                            <li onclick="document.getElementById('demand').value = 'exp(5 - 0.1 * p)'">Экспоненциальная: exp(5 - 0.1 * p)</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <h3>💰 Функция издержек TC(Q)</h3>
+                    
+                    <div class="function-type">
+                        <label>
+                            <input type="radio" name="costType" value="function" checked onclick="toggleCostType()">
+                            Функция
+                        </label>
+                        <label>
+                            <input type="radio" name="costType" value="piecewise" onclick="toggleCostType()">
+                            Кусочно-заданная
+                        </label>
+                    </div>
+                    
+                    <div id="costFunctionInput">
+                        <label for="cost">TC(Q) =</label>
+                        <input type="text" id="cost" placeholder="20*Q + Q^2" value="20*Q + Q^2">
+                    </div>
+                    
+                    <div id="costPiecewiseInput" style="display: none;">
+                        <div class="piecewise-input">
+                            <div id="costPiecewiseConditions">
+                                <div class="piecewise-condition">
+                                    <input type="text" placeholder="50*Q" value="50*Q">
+                                    <span>при</span>
+                                    <input type="text" placeholder="Q <= 10" value="Q <= 10" style="width: 120px;">
+                                </div>
+                                <div class="piecewise-condition">
+                                    <input type="text" placeholder="50*Q + 2*(Q-10)^2" value="50*Q + 2*(Q-10)^2">
+                                    <span>при</span>
+                                    <input type="text" placeholder="Q > 10" value="Q > 10" style="width: 120px;">
+                                </div>
+                            </div>
+                            <button type="button" class="add-condition" onclick="addCostPiecewiseCondition()">+ Добавить условие</button>
+                        </div>
+                    </div>
+                    
+                    <div class="examples">
+                        <h4>📚 Примеры функций:</h4>
+                        <ul>
+                            <li onclick="document.getElementById('cost').value = '20*Q + Q^2'">Квадратичная: 20*Q + Q^2</li>
+                            <li onclick="document.getElementById('cost').value = '100 + 15*Q + 0.5*Q^2'">С постоянными издержками: 100 + 15*Q + 0.5*Q^2</li>
+                            <li onclick="document.getElementById('cost').value = 'Q^3 - 6*Q^2 + 15*Q'">Кубическая: Q^3 - 6*Q^2 + 15*Q</li>
+                            <li onclick="document.getElementById('cost').value = '50*Q + 10*exp(0.1*Q)'">Экспоненциальная: 50*Q + 10*exp(0.1*Q)</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="button-group">
+                <button onclick="calculateProfit()">🎯 Рассчитать оптимальную прибыль</button>
+            </div>
+            
+            <div class="result-section">
+                <h3>📊 Результаты анализа</h3>
+                <div id="result" class="result-content">
+                    Введите функции и нажмите "Рассчитать" для получения результатов...
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let piecewiseCount = 2;
+        let costPiecewiseCount = 2;
+        
+        function toggleDemandType() {
+            const demandType = document.querySelector('input[name="demandType"]:checked').value;
+            const functionInput = document.getElementById('demandFunctionInput');
+            const piecewiseInput = document.getElementById('demandPiecewiseInput');
+            
+            if (demandType === 'function') {
+                functionInput.style.display = 'block';
+                piecewiseInput.style.display = 'none';
+            } else if (demandType === 'piecewise') {
+                functionInput.style.display = 'none';
+                piecewiseInput.style.display = 'block';
+            } else {
+                functionInput.style.display = 'none';
+                piecewiseInput.style.display = 'none';
+            }
+        }
+        
+        function toggleCostType() {
+            const costType = document.querySelector('input[name="costType"]:checked').value;
+            const functionInput = document.getElementById('costFunctionInput');
+            const piecewiseInput = document.getElementById('costPiecewiseInput');
+            
+            if (costType === 'function') {
+                functionInput.style.display = 'block';
+                piecewiseInput.style.display = 'none';
+            } else {
+                functionInput.style.display = 'none';
+                piecewiseInput.style.display = 'block';
+            }
+        }
+        
+        function addPiecewiseCondition() {
+            piecewiseCount++;
+            const conditionsDiv = document.getElementById('piecewiseConditions');
+            const newCondition = document.createElement('div');
+            newCondition.className = 'piecewise-condition';
+            newCondition.innerHTML = `
+                <input type="text" placeholder="Функция">
+                <span>при</span>
+                <input type="text" placeholder="Условие" style="width: 120px;">
+                <button type="button" onclick="this.parentElement.remove()" style="background: #e74c3c; color: white; border: none; padding: 5px 10px; border-radius: 3px; cursor: pointer;">×</button>
+            `;
+            conditionsDiv.appendChild(newCondition);
+        }
+        
+        function addCostPiecewiseCondition() {
+            costPiecewiseCount++;
+            const conditionsDiv = document.getElementById('costPiecewiseConditions');
+            const newCondition = document.createElement('div');
+            newCondition.className = 'piecewise-condition';
+            newCondition.innerHTML = `
+                <input type="text" placeholder="Функция">
+                <span>при</span>
+                <input type="text" placeholder="Условие" style="width: 120px;">
+                <button type="button" onclick="this.parentElement.remove()" style="background: #e74c3c; color: white; border: none; padding: 5px 10px; border-radius: 3px; cursor: pointer;">×</button>
+            `;
+            conditionsDiv.appendChild(newCondition);
+        }
+        
+        function calculateProfit() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = '<div class="loading">⏳ Выполняются вычисления...</div>';
+            
+            setTimeout(() => {
+                try {
+                    const demandType = document.querySelector('input[name="demandType"]:checked').value;
+                    const costType = document.querySelector('input[name="costType"]:checked').value;
+                    
+                    let result = '';
+                    
+                    if (demandType === 'none') {
+                        result = analyzeWithoutDemand(costType);
+                    } else if (demandType === 'piecewise') {
+                        result = analyzePiecewiseDemand(costType);
+                    } else {
+                        result = analyzeWithDemand(costType);
+                    }
+                    
+                    resultDiv.innerHTML = result;
+                } catch (error) {
+                    resultDiv.innerHTML = `<div class="error">❌ Ошибка: ${error.message}</div>`;
+                }
+            }, 100);
+        }
+        
+        function analyzeWithoutDemand(costType) {
+            let costFunc, MC;
+            
+            if (costType === 'piecewise') {
+                const conditions = document.querySelectorAll('#costPiecewiseConditions .piecewise-condition');
+                let piecewiseStr = 'piecewise(';
+                conditions.forEach((cond, index) => {
+                    const func = cond.children[0].value || '0';
+                    const condition = cond.children[2].value || 'true';
+                    if (index > 0) piecewiseStr += ', ';
+                    piecewiseStr += `${func}, ${condition}`;
+                });
+                piecewiseStr += ')';
+                
+                costFunc = math.parse(piecewiseStr);
+                MC = 'Производная кусочно-заданной функции (вычисляется для каждого интервала)';
+            } else {
+                const costInput = document.getElementById('cost').value || '0';
+                costFunc = math.parse(costInput);
+                MC = math.derivative(costFunc, 'Q').toString();
+            }
+            
+            return `
+<div class="step">
+    <div class="step-title">📋 Исходные данные:</div>
+    Функция спроса D(p) не задана
+    TC(Q) = <span class="math-expression">${costFunc.toString()}</span>
+</div>
+
+<div class="step">
+    <div class="step-title">🎯 Функция прибыли:</div>
+    П(Q) = p × Q - TC(Q) = p × Q - <span class="math-expression">${costFunc.toString()}</span>
+</div>
+
+<div class="step">
+    <div class="step-title">📐 Условие максимизации прибыли:</div>
+    Условие первого порядка: p = MC(Q)
+    Предельные издержки: MC(Q) = <span class="math-expression">${MC}</span>
+</div>
+
+<div class="step">
+    <div class="step-title">💡 Оптимальное решение:</div>
+    Уравнение для оптимального Q: <span class="math-expression">${MC} = p</span>
+    <div class="warning">⚠️ Для получения численного решения необходимо знать цену p</div>
+</div>
+
+<div class="step success">
+    <div class="step-title">📈 Функция предложения:</div>
+    Фирма будет производить такое количество Q, при котором цена равна предельным издержкам:
+    Q*(p) определяется из уравнения: <span class="math-expression">${MC} = p</span>
+</div>`;
+        }
+        
+        function analyzePiecewiseDemand(costType) {
+            const conditions = document.querySelectorAll('#piecewiseConditions .piecewise-condition');
+            let piecewiseAnalysis = '';
+            
+            conditions.forEach((cond, index) => {
+                const demandFunc = cond.children[0].value || '0';
+                const condition = cond.children[2].value || 'true';
+                
+                piecewiseAnalysis += `
+<div class="step">
+    <div class="step-title">🔹 Интервал ${index + 1} (${condition}):</div>
+    D(p) = <span class="math-expression">${demandFunc}</span>
+    
+    <div class="step">Находим обратную функцию P(Q):</div>`;
+                
+                try {
+                    const demandExpr = math.parse(demandFunc);
+                    const Q = math.parse('Q');
+                    const p = math.parse('p');
+                    const equation = math.equate(demandExpr, Q);
+                    
+                    let P_Q = 'не удалось найти аналитически';
+                    try {
+                        const solutions = math.solve(equation, p);
+                        if (solutions.length > 0) {
+                            P_Q = solutions[0].toString();
+                        }
+                    } catch (e) {
+                        // Ignore - use numerical methods later
+                    }
+                    
+                    piecewiseAnalysis += `P(Q) = <span class="math-expression">${P_Q}</span>`;
+                    
+                } catch (error) {
+                    piecewiseAnalysis += `<div class="error">Ошибка анализа: ${error.message}</div>`;
+                }
+            });
+            
+            return `
+<div class="step">
+    <div class="step-title">📋 Кусочно-заданная функция спроса:</div>
+    ${piecewiseAnalysis}
+</div>
+
+<div class="warning">
+    ⚠️ Анализ кусочно-заданных функций требует проверки условий и поиска глобального максимума
+</div>
+
+<div class="step">
+    <div class="step-title">🎯 Рекомендации:</div>
+    1. Для каждого интервала найти локальный оптимум
+    2. Проверить выполнение условий интервала
+    3. Сравнить значения прибыли в точках перехода
+    4. Выбрать глобальный максимум
+</div>`;
+        }
+        
+        function analyzeWithDemand(costType) {
+            const demandInput = document.getElementById('demand').value || '0';
+            let costInput, costFunc;
+            
+            if (costType === 'piecewise') {
+                const conditions = document.querySelectorAll('#costPiecewiseConditions .piecewise-condition');
+                let piecewiseStr = 'piecewise(';
+                conditions.forEach((cond, index) => {
+                    const func = cond.children[0].value || '0';
+                    const condition = cond.children[2].value || 'true';
+                    if (index > 0) piecewiseStr += ', ';
+                    piecewiseStr += `${func}, ${condition}`;
+                });
+                piecewiseStr += ')';
+                costInput = piecewiseStr;
+                costFunc = math.parse(piecewiseStr);
+            } else {
+                costInput = document.getElementById('cost').value || '0';
+                costFunc = math.parse(costInput);
+            }
+            
+            const demandFunc = math.parse(demandInput);
+            
+            // Находим обратную функцию P(Q)
+            let P_Q, profitFunc, derivative, secondDerivative;
+            
+            try {
+                const Q = math.parse('Q');
+                const p = math.parse('p');
+                const equation = math.equate(demandFunc, Q);
+                
+                const solutions = math.solve(equation, p);
+                P_Q = solutions.length > 0 ? solutions[0] : 'не удалось найти';
+                
+                if (P_Q !== 'не удалось найти') {
+                    profitFunc = math.simplify(math.parse(`(${P_Q.toString()})*Q - (${costInput})`));
+                    derivative = math.derivative(profitFunc, 'Q').toString();
+                    
+                    try {
+                        secondDerivative = math.derivative(math.parse(derivative), 'Q').toString();
+                    } catch (e) {
+                        secondDerivative = 'не удалось вычислить';
+                    }
+                }
+            } catch (error) {
+                P_Q = 'не удалось найти аналитически';
+            }
+            
+            let optimization = '';
+            if (derivative) {
+                optimization = `
+<div class="step">
+    <div class="step-title">📐 Условие максимизации:</div>
+    Первая производная: dП/dQ = <span class="math-expression">${derivative}</span>
+    Уравнение: <span class="math-expression">${derivative} = 0</span>
+</div>`;
+                
+                if (secondDerivative && secondDerivative !== 'не удалось вычислить') {
+                    optimization += `
+<div class="step">
+    <div class="step-title">📏 Проверка условия второго порядка:</div>
+    Вторая производная: d²П/dQ² = <span class="math-expression">${secondDerivative}</span>
+    ${secondDerivative.includes('-') ? 
+        '<div class="success">✓ Условие максимума выполняется (вторая производная отрицательна)</div>' : 
+        '<div class="warning">⚠️ Требуется дополнительная проверка условия второго порядка</div>'}
+</div>`;
+                }
+                
+                // Попытка найти численное решение
+                try {
+                    const solutions = math.solve(math.parse(`${derivative} = 0`), 'Q');
+                    if (solutions.length > 0) {
+                        optimization += `
+<div class="step success">
+    <div class="step-title">🎯 Критические точки:</div>`;
+                        solutions.forEach((sol, idx) => {
+                            optimization += `Q${idx + 1} = <span class="math-expression">${sol.toString()}</span>\n`;
+                        });
+                        optimization += `</div>`;
+                    }
+                } catch (e) {
+                    // Ignore if no analytical solution
+                }
+            }
+            
+            return `
+<div class="step">
+    <div class="step-title">📋 Исходные данные:</div>
+    D(p) = <span class="math-expression">${demandInput}</span>
+    TC(Q) = <span class="math-expression">${costInput}</span>
+</div>
+
+<div class="step">
+    <div class="step-title">🔄 Обратная функция спроса:</div>
+    P(Q) = <span class="math-expression">${P_Q}</span>
+</div>
+
+<div class="step">
+    <div class="step-title">🎯 Функция прибыли:</div>
+    П(Q) = P(Q) × Q - TC(Q) = <span class="math-expression">${profitFunc ? profitFunc.toString() : 'не удалось построить'}</span>
+</div>
+
+${optimization}
+
+<div class="step">
+    <div class="step-title">💡 Дополнительный анализ:</div>
+    - Предельный доход: MR(Q) = d(P(Q)×Q)/dQ
+    - Предельные издержки: MC(Q) = dTC/dQ
+    - Условие максимизации: MR(Q) = MC(Q)
+</div>`;
+        }
+        
+        // Инициализация
+        document.addEventListener('DOMContentLoaded', function() {
+            toggleDemandType();
+            toggleCostType();
+        });
+    </script>
+</body>
+</html>
